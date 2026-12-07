@@ -432,11 +432,10 @@ fi
 echo -e "${DIM}Logs:           kubectl logs deploy/${FULLNAME} -n ${NAMESPACE} -f${NC}"
 echo -e "${DIM}Sync env vars:  $(env_sync_cmd)${NC}"
 [[ -n "$INGRESS_HOST" ]] && echo -e "${DIM}Connect apps:   uvx agno connect --url https://${INGRESS_HOST}${NC}"
-if [[ -n "$INGRESS_HOST" && -n "$MCP_CONNECT_SECRET" ]]; then
+if [[ -n "$INGRESS_HOST" ]]; then
     echo -e "${DIM}Chat apps:      add https://${INGRESS_HOST}/mcp as a custom connector in claude.ai / ChatGPT${NC}"
     echo -e "${DIM}                (leave the optional OAuth client ID/secret fields empty).${NC}"
-    echo -e "${DIM}                Then click Connect and approve the consent page with this secret:${NC}"
-    echo -e "${BOLD}                ${MCP_CONNECT_SECRET}${NC}"
+    echo -e "${DIM}                Sign in with Agno and approve the connection.${NC}"
 fi
 echo -e "${DIM}Teardown:       ./scripts/k8s/down.sh${NC}"
 echo ""
