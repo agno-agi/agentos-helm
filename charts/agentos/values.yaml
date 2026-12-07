@@ -23,10 +23,12 @@ fullnameOverride: ""
 replicaCount: 1
 
 # "dev" disables JWT auth — local clusters only. Anything else (default
-# "prd") requires secrets.jwtVerificationKey or the app refuses traffic.
+# "prd") requires secrets.jwtVerificationKey or a JWKS (jwtJwksFile /
+# secrets.jwtJwks) or the app exits at startup (the pod crash-loops until
+# a key arrives).
 runtimeEnv: prd
 
-# Backend selection only; SANDBOX_ENABLED remains False in app/sandbox.py.
+# Backend selection for branches that enable sandboxes in app/sandbox.py.
 sandboxProvider: agentcore
 
 # Scheduler base URL — cron triggers reach AgentOS over this. Empty picks a
@@ -36,13 +38,16 @@ sandboxProvider: agentcore
 agentosUrl: ""
 
 # Path to a JWKS file inside the container — alternative to secrets.jwtVerificationKey for prd JWT verification.
+# The file must actually exist in the pod at that path: either baked into a
+# custom image, or shipped portably via secrets.jwtJwks (mounted at
+# /etc/agentos/jwks.json — point this value there).
 jwtJwksFile: ""
 
 secrets:
   create: true
   # Name of a pre-created Secret to use instead. Expected keys:
   # OPENAI_API_KEY (required), ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN,
-  # JWT_VERIFICATION_KEY, MCP_CONNECT_SECRET, AGENTOS_MCP_SIGNING_KEY,
+  # JWT_VERIFICATION_KEY, JWT_JWKS, AGENTOS_MCP_SIGNING_KEY,
   # PARALLEL_API_KEY, SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET (all optional).
   existingSecret: ""
   openaiApiKey: ""
@@ -51,11 +56,15 @@ secrets:
   anthropicApiKey: ""
   claudeCodeOauthToken: ""
   jwtVerificationKey: ""
-  # MCP OAuth consent secret (≥16 chars) — set to turn /mcp into its own
-  # OAuth 2.1 authorization server so claude.ai / ChatGPT (web) can connect.
-  # scripts/k8s/up.sh generates one into your env file when the deploy has a
-  # public URL (INGRESS_HOST or AGENTOS_URL).
-  mcpConnectSecret: ""
+  # JWKS JSON content (the document itself, not a path). When set, it lands in
+  # the app Secret as JWT_JWKS and is mounted read-only at
+  # /etc/agentos/jwks.json — set jwtJwksFile to that path so agno reads it
+  # (up.sh/env-sync.sh do both automatically from the env file's
+  # JWT_JWKS_FILE). With existingSecret, keep the JWKS in the Secret's
+  # JWT_JWKS key and set this to any non-empty value to enable the mount.
+  jwtJwks: ""
+  # Optional runtime settings from the production env file. The pod reads them from a Secret.
+  runtimeEnv: {}
   # Optional high-entropy signing-key material (≥32 chars) for OAuth tokens;
   # unset, a strong key is generated and persisted in the database.
   agentosMcpSigningKey: ""
@@ -64,7 +73,7 @@ secrets:
   slackSigningSecret: ""
 
 # Extra environment variables for the api container (e.g. CLAUDE_CODE_USE_BEDROCK
-# and AWS_REGION to run Claude through Bedrock — see docs/harnesses.md).
+# and AWS_REGION to run Claude through Bedrock — see docs/agentcore.md).
 extraEnv: []
 
 # Legacy checkpoint storage only. Preserve existing values during upgrades;
