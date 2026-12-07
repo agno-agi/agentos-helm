@@ -25,9 +25,7 @@
 #    (see docs/harnesses.md).
 #
 #    Deploys into the CURRENT kubectl context (asks first on a TTY; --yes
-#    or non-interactive runs proceed against the printed context). Generates
-#    MCP_CONNECT_SECRET (chat-app OAuth) into the env file when missing and
-#    the deploy has a public URL (INGRESS_HOST or AGENTOS_URL), and pauses
+#    or non-interactive runs proceed against the printed context). Pauses
 #    for JWT_VERIFICATION_KEY when production auth is on — without a key
 #    the app exits at startup, so a keyless install skips the readiness
 #    wait and the pod crash-loops until env-sync.sh delivers the key.
@@ -189,11 +187,8 @@ env_sync_cmd() {
     fi
 }
 
-# YAML single-quoted scalar (doubles embedded single quotes)
-yaml_sq() {
-    local v="${1//\'/\'\'}"
-    printf "'%s'" "$v"
-}
+source "$(dirname "${BASH_SOURCE[0]}")/runtime-values.sh"
+
 
 # JWT_JWKS_FILE in the env file names a path inside the container (compose
 # bind-mounts the repo at /app). The chart ships the file's CONTENT instead,
@@ -267,20 +262,6 @@ if [[ -z "$DB_PASS" ]]; then
     ENV_FILE="${ENV_FILE:-.env.production}"
     persist_env_var DB_PASS "$DB_PASS" "$ENV_FILE"
     echo -e "${DIM}Generated DB_PASS (saved to ${ENV_FILE})${NC}"
-fi
-
-# MCP OAuth — claude.ai and ChatGPT (web) connect over OAuth only, and the
-# consent page is gated by MCP_CONNECT_SECRET, so the user must create the secret manually.
-# We generate a secret on behalf of the user when the env file doesn't have
-# one — but only when the deploy gets a public URL (INGRESS_HOST or an
-# explicit AGENTOS_URL): without one, OAuth metadata would advertise the
-# in-cluster service DNS, which hosted chat apps can't reach.
-if [[ -z "$MCP_CONNECT_SECRET" && ( -n "$INGRESS_HOST" || -n "$AGENTOS_URL" ) ]]; then
-    MCP_CONNECT_SECRET="$(openssl rand -base64 32)"
-    export MCP_CONNECT_SECRET
-    ENV_FILE="${ENV_FILE:-.env.production}"
-    persist_env_var MCP_CONNECT_SECRET "$MCP_CONNECT_SECRET" "$ENV_FILE"
-    echo -e "${DIM}Generated MCP_CONNECT_SECRET (saved to ${ENV_FILE})${NC}"
 fi
 
 AUTH_REQUIRES_JWT=1
@@ -369,6 +350,7 @@ trap 'rm -f "$VALUES_FILE"' EXIT
         if [[ -n "$INGRESS_CLASS" ]]; then printf '  className: %s\n' "$(yaml_sq "$INGRESS_CLASS")"; fi
     fi
     printf 'secrets:\n'
+    write_runtime_env_values "$ENV_FILE"
     printf '  openaiApiKey: %s\n' "$(yaml_sq "$OPENAI_API_KEY")"
     if [[ -n "$ANTHROPIC_API_KEY" ]]; then printf '  anthropicApiKey: %s\n' "$(yaml_sq "$ANTHROPIC_API_KEY")"; fi
     if [[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]]; then printf '  claudeCodeOauthToken: %s\n' "$(yaml_sq "$CLAUDE_CODE_OAUTH_TOKEN")"; fi
@@ -380,7 +362,6 @@ trap 'rm -f "$VALUES_FILE"' EXIT
         printf '  jwtJwks: |-\n'
         printf '%s\n' "$(cat "$JWKS_LOCAL")" | sed 's/^/    /'
     fi
-    if [[ -n "$MCP_CONNECT_SECRET" ]]; then printf '  mcpConnectSecret: %s\n' "$(yaml_sq "$MCP_CONNECT_SECRET")"; fi
     if [[ -n "$AGENTOS_MCP_SIGNING_KEY" ]]; then printf '  agentosMcpSigningKey: %s\n' "$(yaml_sq "$AGENTOS_MCP_SIGNING_KEY")"; fi
     if [[ -n "$PARALLEL_API_KEY" ]]; then printf '  parallelApiKey: %s\n' "$(yaml_sq "$PARALLEL_API_KEY")"; fi
     if [[ -n "$SLACK_BOT_TOKEN" ]]; then printf '  slackBotToken: %s\n' "$(yaml_sq "$SLACK_BOT_TOKEN")"; fi

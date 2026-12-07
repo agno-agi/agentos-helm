@@ -80,8 +80,7 @@ Use `./scripts/k8s/redeploy.sh` for code and `./scripts/k8s/env-sync.sh` for set
 Keep `AGENTOS_URL` set to the public HTTPS URL for scheduling and MCP OAuth. Verify
 `/health`, an authenticated UI connection, and rejection of anonymous `/agents` requests.
 Run one API instance and read [scaling](docs/scaling.md) before adding replicas.
-The chart's `extraEnv` accepts additional sandbox and GitHub settings; reference Kubernetes
-Secrets for credentials. `env-sync.sh` manages the documented model and connection keys.
+Set the AgentCore ARN, checkpoint bucket, region, application credentials, `GH_TOKEN` and Slack reporting channel in `.env.production`. The install and env-sync scripts put these settings in the API Secret. Use `extraEnv` for additional settings.
 
 For optional hosted sandboxes, follow [AgentCore setup](docs/agentcore.md) and preserve
 `SANDBOX_PROVIDER=agentcore` plus the required AWS credentials, runtime and S3 settings.
