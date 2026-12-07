@@ -102,10 +102,8 @@ ${line}"
     done < "$1"
 }
 
-yaml_sq() {
-    local v="${1//\'/\'\'}"
-    printf "'%s'" "$v"
-}
+source "$(dirname "${BASH_SOURCE[0]}")/runtime-values.sh"
+
 
 # Resolve the local file behind JWT_JWKS_FILE (a container path in the env
 # file) — same resolver as up.sh.
@@ -173,6 +171,7 @@ trap 'rm -f "$VALUES_FILE"' EXIT
         printf "jwtJwksFile: ''\n"
     fi
     printf 'secrets:\n'
+    write_runtime_env_values "$ENV_FILE"
     printf '  openaiApiKey: %s\n' "$(yaml_sq "$OPENAI_API_KEY")"
     printf '  anthropicApiKey: %s\n' "$(yaml_sq "$ANTHROPIC_API_KEY")"
     printf '  claudeCodeOauthToken: %s\n' "$(yaml_sq "$CLAUDE_CODE_OAUTH_TOKEN")"
@@ -188,7 +187,6 @@ trap 'rm -f "$VALUES_FILE"' EXIT
     elif [[ -z "$CURRENT_JWKS_FILE" || "$CURRENT_JWKS_FILE" == "/etc/agentos/jwks.json" ]]; then
         printf "  jwtJwks: ''\n"
     fi
-    printf '  mcpConnectSecret: %s\n' "$(yaml_sq "$MCP_CONNECT_SECRET")"
     printf '  agentosMcpSigningKey: %s\n' "$(yaml_sq "$AGENTOS_MCP_SIGNING_KEY")"
     printf '  parallelApiKey: %s\n' "$(yaml_sq "$PARALLEL_API_KEY")"
     printf '  slackBotToken: %s\n' "$(yaml_sq "$SLACK_BOT_TOKEN")"

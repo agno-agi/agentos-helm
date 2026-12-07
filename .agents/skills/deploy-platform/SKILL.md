@@ -29,6 +29,8 @@ public and may be shared to complete configuration.
   runtime ARN and checkpoint bucket/prefix in the hosted environment. Do not attach
   an API disk or use PostgreSQL for checkpoint archives. Supply GitHub tokens at
   runtime and optional Bedrock overrides through the provider's `env`.
+  The install and env-sync scripts read the AgentCore settings, app AWS credentials,
+  `GH_TOKEN` and `AGENTOS_PROACTIVE_CHANNEL` from the production env file.
   Use the chart’s `extraEnv` with `valueFrom.secretKeyRef` for the coding-agent plan credentials. Never put secret values in source.
 - See [docs/scaling.md](../../../docs/scaling.md) for current scaling guidance.
 

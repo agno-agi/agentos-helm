@@ -89,12 +89,19 @@ spec:
                   name: {{ include "agentos.secretName" . }}
                   key: JWT_VERIFICATION_KEY
                   optional: true
-            - name: MCP_CONNECT_SECRET
+            {{- $overrides := dict }}
+            {{- range .Values.extraEnv }}
+            {{- $_ := set $overrides .name true }}
+            {{- end }}
+            {{- range $key, $value := .Values.secrets.runtimeEnv }}
+            {{- if and $value (not (hasKey $overrides $key)) }}
+            - name: {{ $key }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "agentos.secretName" . }}
-                  key: MCP_CONNECT_SECRET
-                  optional: true
+                  name: {{ include "agentos.secretName" $ }}
+                  key: {{ $key }}
+            {{- end }}
+            {{- end }}
             - name: AGENTOS_MCP_SIGNING_KEY
               valueFrom:
                 secretKeyRef:
