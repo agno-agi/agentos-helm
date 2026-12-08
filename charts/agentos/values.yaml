@@ -51,9 +51,9 @@ secrets:
   # PARALLEL_API_KEY, SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET (all optional).
   existingSecret: ""
   openaiApiKey: ""
-  # Claude Engineer authenticates with one of these two; Codex Engineer uses
-  # openaiApiKey. Leave both empty to run without Claude Engineer.
+  # Claude uses this API key when its plan sign-in is unset.
   anthropicApiKey: ""
+  # Legacy Claude credential setting. For claude-1, use CLAUDE_1_OAUTH_TOKEN in runtimeEnv.
   claudeCodeOauthToken: ""
   jwtVerificationKey: ""
   # JWKS JSON content (the document itself, not a path). When set, it lands in
@@ -63,7 +63,8 @@ secrets:
   # JWT_JWKS_FILE). With existingSecret, keep the JWKS in the Secret's
   # JWT_JWKS key and set this to any non-empty value to enable the mount.
   jwtJwks: ""
-  # Optional runtime settings from the production env file. The pod reads them from a Secret.
+  # Optional runtime settings from the production env file, including coding-agent plan credentials.
+  # The pod reads them from a Secret.
   runtimeEnv: {}
   # Optional high-entropy signing-key material (≥32 chars) for OAuth tokens;
   # unset, a strong key is generated and persisted in the database.
