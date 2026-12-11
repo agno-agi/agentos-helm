@@ -1,6 +1,6 @@
 ---
 name: deploy-platform
-description: Deploy this AgentOS to Kubernetes with Helm, turn on sign-in and check the live platform. Use when the person wants the platform live or in production, wants to redeploy or update what is deployed, or wants a production setting or credential changed.
+description: Deploy this AgentOS to Kubernetes with Helm, configure the public URL for scheduling and MCP sign-in, and check the live platform. Use when the person wants the platform live or in production, wants to redeploy or update what is deployed, or wants a production setting or credential changed.
 ---
 
 # Deploy the platform on Kubernetes with Helm
@@ -85,7 +85,8 @@ Save the quoted multiline `JWT_VERIFICATION_KEY` in `.env.production` and run
 `./scripts/k8s/env-sync.sh`. Alternatively, set `JWT_JWKS_FILE` to a local JWKS file.
 The scripts mount it in the API pod.
 
-Ensure `AGENTOS_URL` is the public HTTPS URL used by the scheduler and MCP OAuth.
+Check that `AGENTOS_URL` is the public HTTPS URL of the AgentOS ingress without a trailing slash.
+The scheduler and MCP sign-in use this URL.
 Check how this provider clears remote variables; removing a local line may not
 remove the saved value. Database credential rotation is separate from updating
 API settings. Disable a sandbox by setting `SANDBOX_ENABLED = False` in `app/sandbox.py` and
