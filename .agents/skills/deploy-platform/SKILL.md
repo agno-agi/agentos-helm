@@ -52,7 +52,10 @@ Never force-push during deployment.
   runtime and optional Bedrock overrides through the provider's `env`.
   The install and env-sync scripts read the AgentCore settings, app AWS credentials,
   `GH_TOKEN` and `AGENTOS_PROACTIVE_CHANNEL` from the production env file.
-  Use the chart’s `extraEnv` with `valueFrom.secretKeyRef` for the coding-agent plan credentials. Never put secret values in source.
+  They also read `CLAUDE_1_OAUTH_TOKEN` and either `CODEX_1_AUTH_JSON` (single-line JSON)
+  or `CODEX_1_ACCESS_TOKEN` for plan sign-in. These values go into the API Secret.
+  For `template-demo`, configure AgentCore before the first install because its coding agents
+  are already enabled. Never put secret values in source.
 - See [docs/scaling.md](../../../docs/scaling.md) for current scaling guidance.
 
 ## 2. Choose first deployment or update
