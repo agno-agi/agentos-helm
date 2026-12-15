@@ -82,8 +82,11 @@ Keep `AGENTOS_URL` set to the public HTTPS URL for scheduling and MCP OAuth. Ver
 Run one API instance and read [scaling](docs/scaling.md) before adding replicas.
 Set the AgentCore ARN, checkpoint bucket, region, application credentials, `GH_TOKEN` and Slack reporting channel in `.env.production`. The install and env-sync scripts put these settings in the API Secret. Use `extraEnv` for additional settings.
 
-For optional hosted sandboxes, follow [AgentCore setup](docs/agentcore.md) and preserve
-`SANDBOX_PROVIDER=agentcore` plus the required AWS credentials, runtime and S3 settings.
+Coding agents are off by default on `main`. The `template-demo` branch enables them and
+requires [AgentCore setup](docs/agentcore.md) before the first Helm install. For
+[plan sign-in](docs/coding-agents.md#plan-sign-in), set `CLAUDE_1_OAUTH_TOKEN` and
+either `CODEX_1_AUTH_JSON` (single-line JSON) or `CODEX_1_ACCESS_TOKEN` in
+`.env.production`. The install and env-sync scripts put these credentials in the API Secret.
 
 ## Connect Slack
 
